@@ -30,6 +30,7 @@ type Providers struct {
 	Anthropic   *ProviderAnthropic   `mapstructure:"anthropic"`
 	Nvidia      *ProviderNvidia      `mapstructure:"nvidia"`
 	HuggingFace *ProviderHuggingFace `mapstructure:"huggingface"`
+	OpenRouter  *ProviderOpenRouter  `mapstructure:"openrouter"`
 }
 
 type Services struct {
@@ -62,6 +63,10 @@ type ProviderHuggingFace struct {
 	Enabled bool   `mapstructure:"enabled"`
 	BaseUrl string `mapstructure:"url"`
 }
+type ProviderOpenRouter struct {
+	Enabled bool   `mapstructure:"enabled"`
+	BaseUrl string `mapstructure:"url"`
+}
 
 // Secrets section contains all the secrets
 type Secrets struct {
@@ -69,6 +74,7 @@ type Secrets struct {
 	HuggingFaceApiKey string `mapstructure:"huggingface_api_key"`
 	AnthropicApiKey   string `mapstructure:"anthropic_api_key"`
 	NvidiaApiKey      string `mapstructure:"nvidia_api_key"`
+	OpenRouterApiKey  string `mapstructure:"openrouter_api_key"`
 }
 
 // Setting can include various configurations like database, cache, and different logging types
@@ -192,6 +198,7 @@ func init() {
 	}
 	viperCfg.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
 	viperCfg.SetDefault("providers.openai.url", "https://api.openai.com/v1")
+	viperCfg.SetDefault("providers.openrouter.url", "https://openrouter.ai/api/v1")
 	if strings.ToLower(os.Getenv("NONVIPER_CONFIG")) != "true" {
 		err := viperCfg.ReadInConfig()
 		if err != nil {
@@ -211,6 +218,13 @@ func init() {
 			log.Fatal("HUGGINGFACE_API_KEY Environment variable is not set")
 		}
 		viperCfg.Set("secrets.huggingface_api_key", os.Getenv("HUGGINGFACE_API_KEY"))
+	}
+
+	if viperCfg.Get("providers.openrouter.enabled") == true && os.Getenv("ENV") != "test" {
+		if os.Getenv("OPENROUTER_API_KEY") == "" {
+			log.Fatal("OPENROUTER_API_KEY Environment variable is not set")
+		}
+		viperCfg.Set("secrets.openrouter_api_key", os.Getenv("OPENROUTER_API_KEY"))
 	}
 
 	if viperCfg.Get("settings.cache.enabled") == true || viperCfg.Get("settings.rate_limiting.enabled") == true {

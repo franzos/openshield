@@ -105,6 +105,8 @@ providers:
     enabled: false
   openai:
     enabled: false
+  openrouter:
+    enabled: false
 settings:
   audit_logging:
     enabled: false

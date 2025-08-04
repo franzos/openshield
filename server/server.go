@@ -11,6 +11,7 @@ import (
 	"github.com/openshieldai/openshield/lib/anthropic"
 	"github.com/openshieldai/openshield/lib/nvidia"
 	"github.com/openshieldai/openshield/lib/openai"
+	"github.com/openshieldai/openshield/lib/openrouter"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -97,6 +98,7 @@ func setupOpenAIRoutes(r chi.Router) {
 		"/openai/v1/threads/{thread_id}":   routeSettings,
 		"/anthropic/v1/messages":           routeSettings,
 		"/huggingface/v1/chat/completions": routeSettings,
+		"/openrouter/v1/chat/completions":  routeSettings,
 	}
 
 	for _, routeSettings := range routes {
@@ -142,6 +144,9 @@ func setupOpenAIRoutes(r chi.Router) {
 	})
 	r.Route("/huggingface/v1", func(r chi.Router) {
 		r.Post("/chat/completions", lib.AuthOpenShieldMiddleware(huggingface.ChatCompletionHandler))
+	})
+	r.Route("/openrouter/v1", func(r chi.Router) {
+		r.Post("/chat/completions", lib.AuthOpenShieldMiddleware(openrouter.ChatCompletionHandler))
 	})
 }
 
